@@ -19,25 +19,30 @@ RetryLab is a full-stack MERN platform for simulating real-world API failures (`
 
 ## Step-by-Step Walkthrough & Screenshots
 
-### 1. Create a Scenario & View Dashboard
+### 1. Main Dashboard
+View all configured scenarios, their step sequences, retry tolerance, and copyable mock endpoint URLs.
+
+![Main Dashboard](screenshots/Main_Dashboard.png)
+
+### 2. Create a Scenario & View Dashboard
 Open the **New Scenario** modal (with the one-click `503 → 429 → 200` preset), create a scenario, and view its generated mock URL on the dashboard.
 
 ![New Scenario Modal](screenshots/App_01_Dashboard.png)
 ![Scenarios Dashboard](screenshots/App_Dashboard_2.png)
 
-### 2. Sandbox — Correct Retry Run
+### 3. Sandbox — Correct Retry Run
 Run **Correct Retry** (honors `Retry-After` and exponential backoff) and inspect the resulting `PASSED` verdict, Recharts timeline, and request log.
 
 ![Sandbox Correct Retry Controls](screenshots/App_SandBox_Passed_1.png)
 ![Sandbox Correct Retry Results](screenshots/App_Sandbox_Passed_2.png)
 
-### 3. Sandbox — Faulty Retry Run
+### 4. Sandbox — Faulty Retry Run
 Run **Faulty Retry** (fixed 500ms loop that ignores headers) and inspect the grading output, timeline, and request log.
 
 ![Sandbox Faulty Retry Controls](screenshots/App_Sandbox_Failed_1.png)
 ![Sandbox Faulty Retry Results](screenshots/App_Sandbox_Failed_2.png)
 
-### 4. Automated Unit Tests (Vitest — 7/7 Passing)
+### 5. Automated Unit Tests (Vitest — 7/7 Passing)
 Verified timing tolerances, `IGNORED_RETRY_AFTER`, `PREMATURE_RETRY`, and `EXCESSIVE_ATTEMPTS` edge cases.
 
 ![Vitest Passing](screenshots/Tests_Passing.png)
@@ -67,4 +72,10 @@ Prompted Code0 to compare `frontend/src/components/TimelineChart.tsx` and `front
 cd backend
 npm install
 cp .env.example .env   # Add your MONGODB_URI and PORT=5000
+npm run dev
+
+### 2. Frontend
+```powershell
+cd frontend
+npm install
 npm run dev
