@@ -76,6 +76,13 @@ Prompted Code0 to compare `frontend/src/components/TimelineChart.tsx` and `front
 ![Code0 Task 2 — Backend vs Frontend Comparison](screenshots/Frontend_2.png)
 ![Code0 Task 2 — Summary](screenshots/Frontend_3.png)
 
+### Task 3 — Sandbox Retry Loop & Edge-Case Review
+Prompted Code0 to review `backend/src/controllers/sandboxController.js` to compare `correct` vs. `faulty` retry loops, exponential backoff, `Retry-After` parsing, and non-`2xx` termination.
+- **Impact & Verification:** Verified `correct` mode prioritizes `parseRetryAfterMs()` → `step.expectedMinWaitMs` → exponential backoff (`BASE_BACKOFF_MS * 2 ** (attempt - 1)`), while `faulty` mode waits a fixed 500ms ignoring headers. Also surfaced edge cases including malformed/HTTP-date `Retry-After` headers, `maxAttempts <= 0`, and missing `try/catch` around `fetch` if the mock server is unreachable.
+
+![Code0 Task 3 — Sandbox Retry Loops Comparison](screenshots/Sandbox_Review_1.png)
+![Code0 Task 3 — Edge Cases & Bottom Line](screenshots/Sandbox_Review_2.png)
+
 ## Local Setup
 
 ### 1. Backend
