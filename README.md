@@ -17,29 +17,48 @@ RetryLab is a full-stack MERN platform for simulating real-world API failures (`
 - **Backend:** Node.js, Express.js, MongoDB Atlas (Mongoose), Zod, Vitest
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS v4, Axios, Recharts, Lucide React
 
-## Screenshots
+## Step-by-Step Walkthrough & Screenshots
 
-### Dashboard & Scenario Builder
-![RetryLab Dashboard](screenshots/App_01_Dashboard.png)
+### 1. Create a Scenario & View Dashboard
+Open the **New Scenario** modal (with the one-click `503 → 429 → 200` preset), create a scenario, and view its generated mock URL on the dashboard.
 
-### Sandbox — Correct Retry (`PASSED`)
-![Sandbox Passed](screenshots/App_02_SandboxPassed.png)
+![New Scenario Modal](screenshots/App_01_Dashboard.png)
+![Scenarios Dashboard](screenshots/App_Dashboard_2.png)
 
-### Sandbox — Faulty Retry (`FAILED` with Violations)
-![Sandbox Failed](screenshots/App_03_SandboxFailed.png)
+### 2. Sandbox — Correct Retry Run
+Run **Correct Retry** (honors `Retry-After` and exponential backoff) and inspect the resulting `PASSED` verdict, Recharts timeline, and request log.
 
-### Automated Unit Tests (Vitest — 7/7 Passing)
+![Sandbox Correct Retry Controls](screenshots/App_SandBox_Passed_1.png)
+![Sandbox Correct Retry Results](screenshots/App_Sandbox_Passed_2.png)
+
+### 3. Sandbox — Faulty Retry Run
+Run **Faulty Retry** (fixed 500ms loop that ignores headers) and inspect the grading output, timeline, and request log.
+
+![Sandbox Faulty Retry Controls](screenshots/App_Sandbox_Failed_1.png)
+![Sandbox Faulty Retry Results](screenshots/App_Sandbox_Failed_2.png)
+
+### 4. Automated Unit Tests (Vitest — 7/7 Passing)
+Verified timing tolerances, `IGNORED_RETRY_AFTER`, `PREMATURE_RETRY`, and `EXCESSIVE_ATTEMPTS` edge cases.
+
 ![Vitest Passing](screenshots/Tests_Passing.png)
 
 ## AI Tool Usage (Code0 / `frigga.code0`)
-1. **Task 1 — Atomic Concurrency & Evaluator Review** (`screenshots/Code0_01_MockAndEvaluator.png`)
-   - Prompted Code0 to review `backend/src/controllers/mockController.js` and `backend/src/services/evaluator.js`.
-   - **Impact:** Code0 surfaced a cross-scenario `runId` validation gap (`findByIdAndUpdate` instead of scoping by `scenarioId`), which was fixed using `findOneAndUpdate({ _id: runId, scenarioId: scenario._id })` returning `404` on mismatch.
-2. **Task 2 — Frontend Timeline & API Client Review** (`screenshots/Code0_02_Frontend.png`)
-   - Prompted Code0 to compare `frontend/src/components/TimelineChart.tsx` and `frontend/src/api/client.ts` against `backend/src/services/evaluator.js` for wait-calculation parity and deleted-scenario edge cases.
 
-![Code0 Task 1](screenshots/Code0_01_MockAndEvaluator.png)
-![Code0 Task 2](screenshots/Code0_02_Frontend.png)
+### Task 1 — Atomic Concurrency & Evaluator Review
+Prompted Code0 to review `backend/src/controllers/mockController.js` and `backend/src/services/evaluator.js` for atomic step incrementing under concurrency and edge cases in `gapMs`, `Retry-After`, and non-`2xx` runs.
+- **Impact:** Code0 flagged a cross-scenario `runId` validation gap (`findByIdAndUpdate` instead of scoping by `scenarioId`), which was fixed using `findOneAndUpdate({ _id: runId, scenarioId: scenario._id })` returning `404` on mismatch.
+
+![Code0 Task 1 — Prompt & Atomic Increments](screenshots/MockAndEvaluator_1.png)
+![Code0 Task 1 — Race Conditions & Edge Cases](screenshots/MockAndEvaluator_2.png)
+![Code0 Task 1 — Summary](screenshots/MockAndEvaluator_3.png)
+
+### Task 2 — Frontend Timeline & API Client Review
+Prompted Code0 to compare `frontend/src/components/TimelineChart.tsx` and `frontend/src/api/client.ts` against `backend/src/services/evaluator.js` for expected-wait parity and deleted-scenario edge cases.
+- **Impact:** Confirmed both frontend and backend follow the same precedence (`retryAfterSec` → `expectedMinWaitMs` → `null`), and that `TimelineChart` degrades gracefully when a scenario is deleted.
+
+![Code0 Task 2 — Prompt & File Reads](screenshots/Frontend_1.png)
+![Code0 Task 2 — Backend vs Frontend Comparison](screenshots/Frontend_2.png)
+![Code0 Task 2 — Summary](screenshots/Frontend_3.png)
 
 ## Local Setup
 
