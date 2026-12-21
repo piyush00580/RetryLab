@@ -7,6 +7,7 @@ import {
   listRuns,
 } from '../controllers/scenarioController.js';
 import { handleMockRequest } from '../controllers/mockController.js';
+import { runSandbox } from '../controllers/sandboxController.js';
 
 const router = Router();
 
@@ -20,5 +21,7 @@ router.delete('/scenarios/:id', deleteScenario);
 router.get('/runs', listRuns);
 
 router.all('/mock/:slug', handleMockRequest);
+
+router.post('/sandbox/run', runSandbox);
 
 export default router;

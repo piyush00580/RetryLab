@@ -7,14 +7,15 @@ import { evaluateAttempt } from '../services/evaluator.js';
  * Finds the run this request belongs to and atomically increments its step.
  * Explicit run id (header or ?runId=) wins; otherwise the scenario's latest
  * running run is continued, or a new one is started.
+ * Returns null when an explicit run id does not exist for this scenario.
  */
 async function claimRun(req, scenario) {
   const runId = req.get('X-RetryLab-Run-Id') || req.query.runId;
   const inc = { $inc: { currentStep: 1 } };
 
   if (runId) {
-    const run = await TestRun.findByIdAndUpdate(runId, inc, { new: true });
-    if (run && run.scenarioId.equals(scenario._id)) return run;
+    // Scoping by scenarioId keeps a run from another scenario from being incremented.
+    return TestRun.findOneAndUpdate({ _id: runId, scenarioId: scenario._id }, inc, { new: true });
   }
 
   const running = await TestRun.findOneAndUpdate(
@@ -38,6 +39,7 @@ export async function handleMockRequest(req, res) {
   if (!scenario.steps.length) return res.status(400).json({ error: 'Scenario has no steps' });
 
   const run = await claimRun(req, scenario);
+  if (!run) return res.status(404).json({ error: 'Run not found for this scenario' });
   const attempt = run.currentStep;
   const now = new Date();
 
